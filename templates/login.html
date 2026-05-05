@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white fw-bold">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+      </div>
+      <div class="card-body p-4">
+        {% if error %}
+          <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+        <div class="alert alert-info py-2 small mb-3">
+          <strong>SQLi hint:</strong> Try username: <code>' OR '1'='1'--</code> with any password.
+        </div>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" placeholder="e.g. alice" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="password" required/>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Login</button>
+          </div>
+        </form>
+        <hr/>
+        <div class="small text-muted">
+          <strong>Demo accounts:</strong><br/>
+          admin / admin123 &nbsp;|&nbsp; alice / password123 &nbsp;|&nbsp; bob / bob@pass
+        </div>
+      </div>
+      <div class="card-footer text-center">
+        <small>New here? <a href="{{ url_for('register') }}">Register</a></small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

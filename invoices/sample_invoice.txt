@@ -1,0 +1,16 @@
+========================================
+        VulnShop — SAMPLE INVOICE
+========================================
+Invoice #:   SAMPLE-001
+Date:        2024-01-15
+Customer:    alice (alice@example.com)
+Ship To:     10 Maple St, Springfield
+----------------------------------------
+Item                        Qty   Price
+----------------------------------------
+Wireless Headphones          1   $79.99
+----------------------------------------
+TOTAL:                           $79.99
+========================================
+Thank you for shopping at VulnShop!
+[This file is intentionally readable via LFI/Path Traversal at /file/preview and /invoice/download]

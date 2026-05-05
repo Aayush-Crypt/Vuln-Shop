@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-shield-lock-fill text-warning me-1"></i> Admin Dashboard</h2>
+  <span class="badge bg-danger fs-6">RESTRICTED</span>
+</div>
+
+<div class="alert alert-danger py-2 small mb-4">
+  <strong>Auth Bypass (Vuln #5):</strong> Admin check only reads the session cookie flag —
+  not re-verified against DB. Decode + modify the Flask session cookie (secret key:
+  <code>supersecretkey123</code>) to set <code>is_admin=1</code> and bypass auth.
+  Also: <code>/admin/secret</code> has <em>no auth check at all</em>.
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm border-primary">
+      <div class="card-body">
+        <div class="fs-1 text-primary">{{ users|length }}</div>
+        <div class="text-muted">Total Users</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm border-success">
+      <div class="card-body">
+        <div class="fs-1 text-success">{{ products|length }}</div>
+        <div class="text-muted">Products</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm border-warning">
+      <div class="card-body">
+        <div class="fs-1 text-warning">{{ orders|length }}</div>
+        <div class="text-muted">Orders</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Routes -->
+<div class="card mb-4 shadow-sm border-info">
+  <div class="card-header bg-info text-white"><i class="bi bi-folder2-open me-1"></i> Hidden / Fuzzable Routes (Vuln #6)</div>
+  <div class="card-body">
+    <p class="small mb-2">These routes are discoverable via directory fuzzing (ffuf, gobuster, dirbuster):</p>
+    <div class="row">
+      {% for route, desc in [
+        ('/admin', 'Main admin panel'),
+        ('/admin-panel', 'Alias redirect'),
+        ('/admin/users', 'All user data (JSON)'),
+        ('/admin/backup', 'User backup incl. plaintext passwords'),
+        ('/admin/logs', 'Access logs'),
+        ('/admin/secret', 'No auth — flag + admin password'),
+      ] %}
+      <div class="col-md-6 mb-2">
+        <a href="{{ route }}" class="btn btn-sm btn-outline-secondary w-100 text-start">
+          <code>{{ route }}</code> <small class="text-muted">— {{ desc }}</small>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Users Table -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-dark text-white"><i class="bi bi-people-fill me-1"></i> All Users</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-secondary">
+        <tr><th>ID</th><th>Username</th><th>Email</th><th>Password</th><th>Admin</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="{{ 'table-warning' if u.is_admin else '' }}">
+          <td>{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td><code class="text-danger">{{ u.password }}</code></td>
+          <td>{{ '✅' if u.is_admin else '—' }}</td>
+          <td><a href="{{ url_for('profile', id=u.id) }}" class="btn btn-sm btn-outline-primary">Profile</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card shadow-sm">
+  <div class="card-header bg-dark text-white"><i class="bi bi-receipt me-1"></i> All Orders</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-secondary">
+        <tr><th>ID</th><th>User ID</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td><a href="{{ url_for('profile', id=o.user_id) }}">User #{{ o.user_id }}</a></td>
+          <td>${{ "%.2f"|format(o.total) }}</td>
+          <td><span class="badge bg-{{ 'success' if o.status == 'delivered' else 'info' }}">{{ o.status }}</span></td>
+          <td><small>{{ o.created_at }}</small></td>
+          <td><a href="{{ url_for('order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

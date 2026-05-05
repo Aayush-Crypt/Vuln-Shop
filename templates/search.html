@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-1">Search Results</h2>
+
+<div class="alert alert-danger py-2 small mb-3">
+  <strong>Reflected XSS + SQLi:</strong> The search term is injected raw into SQL and rendered
+  unescaped in HTML. Try: <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code>
+  or SQL: <code>' UNION SELECT 1,username,password,4,5,6 FROM users--</code>
+</div>
+
+<!-- INTENTIONAL REFLECTED XSS — term is Markup() in Python, rendered directly here -->
+<p class="text-muted">Showing results for: <strong>{{ term }}</strong></p>
+
+{% if error %}
+  <div class="alert alert-warning"><strong>SQL Error:</strong> <code>{{ error }}</code></div>
+{% endif %}
+
+<form class="d-flex mb-4" action="{{ url_for('search') }}" method="get">
+  <input type="text" name="q" class="form-control me-2" value="{{ term }}" placeholder="Search…"/>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if results %}
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for p in results %}
+    <div class="col">
+      <div class="card h-100 shadow-sm product-card">
+        <img src="{{ p.image_url }}" class="card-img-top" alt="{{ p.name }}"/>
+        <div class="card-body">
+          <h5 class="card-title">{{ p.name }}</h5>
+          <p class="card-text text-muted small">{{ p.description }}</p>
+          <div class="d-flex justify-content-between">
+            <span class="fw-bold text-success">${{ "%.2f"|format(p.price) }}</span>
+            <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-4 text-muted">
+    <i class="bi bi-search fs-1"></i>
+    <p>No products found for that query.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

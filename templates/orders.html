@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-receipt me-1"></i> Order History</h2>
+
+<div class="alert alert-danger py-2 small mb-3">
+  <strong>IDOR:</strong> Change the order ID in <code>/order/&lt;id&gt;</code> to view
+  any user's orders — no ownership check is performed.
+</div>
+
+{% if orders %}
+  {% for order in orders %}
+  <div class="card mb-3 shadow-sm">
+    <div class="card-header d-flex justify-content-between">
+      <span><strong>Order #{{ order.id }}</strong></span>
+      <span class="badge bg-{{ 'success' if order.status == 'delivered' else 'warning' if order.status == 'shipped' else 'secondary' if order.status == 'cancelled' else 'info' }}">
+        {{ order.status|upper }}
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <p class="mb-1"><small class="text-muted">Total</small><br/><strong class="text-success">${{ "%.2f"|format(order.total) }}</strong></p>
+        </div>
+        <div class="col-md-4">
+          <p class="mb-1"><small class="text-muted">Ship To</small><br/>{{ order.address }}</p>
+        </div>
+        <div class="col-md-4">
+          <p class="mb-1"><small class="text-muted">Date</small><br/>{{ order.created_at }}</p>
+        </div>
+      </div>
+
+      {% if detail and items %}
+      <hr/>
+      <h6>Items:</h6>
+      <ul class="list-group list-group-flush">
+        {% for item in items %}
+        <li class="list-group-item d-flex justify-content-between py-1">
+          <span>{{ item.name }} × {{ item.quantity }}</span>
+          <span>${{ "%.2f"|format(item.price) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="mt-2 d-flex gap-2">
+        <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-eye me-1"></i>View Details
+        </a>
+        <a href="{{ url_for('invoice_download', file='invoice_' ~ order.id ~ '.txt') }}"
+           class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-download me-1"></i>Download Invoice
+        </a>
+        <a href="{{ url_for('file_preview', name='invoice_' ~ order.id ~ '.txt') }}"
+           class="btn btn-sm btn-outline-info">
+          <i class="bi bi-file-text me-1"></i>Preview Invoice (LFI)
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No orders yet. <a href="{{ url_for('products') }}">Start shopping!</a></p>
+{% endif %}
+
+<!-- Path traversal / LFI demo shortcuts -->
+<div class="card mt-4 shadow-sm border-danger">
+  <div class="card-header bg-danger text-white"><i class="bi bi-folder-symlink me-1"></i> Path Traversal / LFI Demo</div>
+  <div class="card-body">
+    <p class="small mb-2">Test these manually in your browser:</p>
+    <code>/invoice/download?file=../../../etc/passwd</code><br/>
+    <code>/file/preview?name=../../../etc/passwd</code><br/>
+    <code>/file/preview?name=../app.py</code>
+  </div>
+</div>
+{% endblock %}

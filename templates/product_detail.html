@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Products</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <img src="{{ product.image_url }}" class="img-fluid rounded shadow" alt="{{ product.name }}"/>
+  </div>
+  <div class="col-md-7">
+    <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+    <h2>{{ product.name }}</h2>
+    <p class="lead text-muted">{{ product.description }}</p>
+    <h3 class="text-success mb-3">${{ "%.2f"|format(product.price) }}</h3>
+    {% if user %}
+      <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+        <button type="submit" class="btn btn-danger btn-lg">
+          <i class="bi bi-cart-plus-fill me-1"></i> Add to Cart
+        </button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Login to Buy</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Reviews Section -->
+<hr class="my-4"/>
+<h4><i class="bi bi-chat-square-text me-1"></i> Customer Reviews</h4>
+
+<div class="alert alert-danger py-2 small">
+  <strong>Stored XSS:</strong> Reviews are rendered with <code>|safe</code> — try
+  <code>&lt;img src=x onerror=alert('XSS')&gt;</code>
+</div>
+
+{% if reviews %}
+  {% for r in reviews %}
+  <div class="card mb-2 shadow-sm">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between">
+        <strong>{{ r.username }}</strong>
+        <small class="text-muted">{{ r.created_at }}</small>
+      </div>
+      <div class="text-warning mb-1">
+        {% for i in range(r.rating) %}★{% endfor %}{% for i in range(5 - r.rating) %}☆{% endfor %}
+      </div>
+      <!-- INTENTIONAL STORED XSS — |safe bypasses escaping -->
+      <p class="mb-0">{{ r.content|safe }}</p>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No reviews yet.</p>
+{% endif %}
+
+{% if user %}
+<div class="card mt-3 shadow-sm">
+  <div class="card-header">Write a Review</div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('add_review', product_id=product.id) }}">
+      <div class="mb-2">
+        <label class="form-label">Rating</label>
+        <select name="rating" class="form-select">
+          <option value="5">★★★★★</option>
+          <option value="4">★★★★☆</option>
+          <option value="3">★★★☆☆</option>
+          <option value="2">★★☆☆☆</option>
+          <option value="1">★☆☆☆☆</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Comment</label>
+        <textarea name="content" class="form-control" rows="3"
+                  placeholder="&lt;img src=x onerror=alert('XSS')&gt;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

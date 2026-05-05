@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero -->
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow hero-banner">
+  <div class="container-fluid py-3">
+    <h1 class="display-5 fw-bold"><i class="bi bi-bag-heart-fill text-danger"></i> Welcome to VulnShop</h1>
+    <p class="col-md-8 fs-4">Your one-stop shop for everything — now with extra vulnerabilities!</p>
+    <a href="{{ url_for('products') }}" class="btn btn-danger btn-lg me-2">Shop Now</a>
+    <a href="{{ url_for('search') }}" class="btn btn-outline-light btn-lg">Search Products</a>
+  </div>
+</div>
+
+<!-- Vuln hint banner -->
+<div class="alert alert-warning border-start border-warning border-4 mb-4">
+  <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>Security Lab:</strong>
+  This app contains intentional vulnerabilities for testing. Try: SQLi on login &amp; search,
+  XSS in search/reviews, IDOR on orders/profile, path traversal on invoices, LFI on file preview,
+  and API abuse at <code>/api/*</code>.
+</div>
+
+<!-- Featured Products -->
+<h2 class="mb-3">Featured Products</h2>
+<div class="row row-cols-1 row-cols-md-4 g-4">
+  {% for p in products %}
+  <div class="col">
+    <div class="card h-100 shadow-sm product-card">
+      <img src="{{ p.image_url }}" class="card-img-top" alt="{{ p.name }}"/>
+      <div class="card-body">
+        <h5 class="card-title">{{ p.name }}</h5>
+        <p class="card-text text-muted small">{{ p.description[:80] }}…</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-bold text-success">${{ "%.2f"|format(p.price) }}</span>
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Vuln cheat-sheet -->
+<div class="card mt-5 shadow-sm">
+  <div class="card-header bg-danger text-white fw-bold"><i class="bi bi-bug-fill me-1"></i> Vulnerability Cheat Sheet</div>
+  <div class="card-body">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-dark"><tr><th>#</th><th>Vulnerability</th><th>Location</th><th>Payload / Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>SQL Injection (Login)</td><td><code>/login</code></td><td><code>' OR '1'='1'--</code> in username</td></tr>
+        <tr><td>2</td><td>Reflected XSS</td><td><code>/search?q=</code></td><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code></td></tr>
+        <tr><td>3</td><td>Stored XSS</td><td>Product reviews</td><td>Submit <code>&lt;img src=x onerror=alert(1)&gt;</code> as review</td></tr>
+        <tr><td>4</td><td>IDOR (Orders)</td><td><code>/order/&lt;id&gt;</code></td><td>Change order ID in URL — no ownership check</td></tr>
+        <tr><td>4</td><td>IDOR (Profile)</td><td><code>/profile?id=&lt;n&gt;</code></td><td>Change id param to see any user</td></tr>
+        <tr><td>5</td><td>Auth Bypass (Admin)</td><td><code>/admin</code></td><td>SQLi login as admin or tamper Flask session cookie</td></tr>
+        <tr><td>6</td><td>Hidden Admin Routes</td><td><code>/admin-panel /admin/backup /admin/secret</code></td><td>Directory fuzzing with ffuf/gobuster</td></tr>
+        <tr><td>7</td><td>Path Traversal</td><td><code>/invoice/download?file=</code></td><td><code>../../../etc/passwd</code></td></tr>
+        <tr><td>8</td><td>LFI</td><td><code>/file/preview?name=</code></td><td><code>../../../etc/passwd</code></td></tr>
+        <tr><td>9</td><td>API Abuse / Weak Token</td><td><code>/api/*</code></td><td>No rate-limit; token = <code>admin-token-001</code></td></tr>
+        <tr><td>10</td><td>SQLMap Target</td><td><code>/api/search?q=</code></td><td><code>sqlmap -u 'http://127.0.0.1:5000/api/search?q=x'</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

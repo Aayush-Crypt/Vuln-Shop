@@ -1,0 +1,64 @@
+/* VulnShop – custom styles */
+
+:root {
+  --vs-red:    #dc3545;
+  --vs-dark:   #1a1a2e;
+  --vs-card:   #ffffff;
+}
+
+body {
+  background-color: #f4f6f9;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Hero */
+.hero-banner {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+  border: 1px solid #0f3460;
+}
+
+/* Product cards */
+.product-card {
+  transition: transform .15s ease, box-shadow .15s ease;
+  border: 1px solid #dee2e6;
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12) !important;
+}
+.product-card img {
+  height: 180px;
+  object-fit: cover;
+}
+
+/* Navbar tweak */
+.navbar-brand {
+  font-size: 1.35rem;
+  letter-spacing: .5px;
+}
+
+/* Table */
+.table th { white-space: nowrap; }
+
+/* Code blocks */
+code {
+  background: #f0f0f0;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: .85em;
+  color: #c7254e;
+}
+
+/* Footer */
+footer {
+  font-size: .82rem;
+  letter-spacing: .3px;
+}
+
+/* Alert tweaks */
+.alert code { background: transparent; padding: 0; }
+
+/* Responsive images in product detail */
+@media (max-width: 576px) {
+  .product-card img { height: 140px; }
+}
